@@ -1,0 +1,54 @@
+name = "smc-ict-bb-v9-5"   # MUST equal the Worker name in Cloudflare (URL: https://smc-ict-bb-v9-5.monir75.workers.dev)
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+preview_urls = true
+
+# Two cron triggers (UTC), every 5 minutes (M5 timeframe):
+#   "*/5 * * * mon-fri"  -> XAUUSD, Mon-Fri only (+ news / calendar / pulse)
+#   "*/5 * * * *"    -> BTCUSD, every day (+ news / calendar / pulse on Sat/Sun)
+[triggers]
+crons = ["*/5 * * * mon-fri", "*/5 * * * *"]
+
+# KV for de-duplication / cooldowns.  Create it once:
+#   npx wrangler kv namespace create STATE
+# then paste the printed id below.
+[[kv_namespaces]]
+binding = "XauBTC_Analytics_KV"
+id = "120e3eba295043fc81e94dc6c2490014"
+
+[vars]
+BOT_VERSION    = "9.5"
+BOT_NAME       = "smc-ict-bb-v9-5"
+TELEGRAM_BOT_NAME = "XauBTC_Analytics"
+PUBLIC_URL     = "https://smc-ict-bb-v9-5.monir75.workers.dev"   # used to auto-register the Telegram webhook
+GITHUB_VERSION_URL = "https://raw.githubusercontent.com/ebeauty75/smc-ict-bb-v9-5/main/version.txt"
+TWELVEDATA_URL = "https://api.twelvedata.com"   # TwelveData API base (key = secret TWELVEDATA_KEY)
+MASSIVE_URL    = "https://api.massive.com"       # Massive API base (key = secret MASSIVE_KEY)
+TIMEFRAME      = "5m"            # M5
+EA_LOT_XAU     = "0.5"           # XAUUSDc lot (info; the real lot is InpLotSize in the EA)
+EA_LOT_BTC     = "1"             # BTCUSDc lot
+EXNESS_WEIGHT  = "0.92"          # share of Exness (MT5 feed) data in the bias score
+CURRENCIES     = "USD"          # calendar currencies, e.g. "USD,EUR"
+IMPACTS        = "High"         # "High" or "High,Medium"
+DIGEST_HOUR_UTC = "0"           # 00:00 UTC = 06:00 Bangladesh
+PAUSE_BEFORE_MIN = "10"         # EA pause window before a High-impact event
+PAUSE_AFTER_MIN  = "10"
+
+# --- Observability (Cloudflare dashboard > Workers > Logs) ---
+[observability]
+enabled = true
+head_sampling_rate = 1
+redact_query_string = true   # IMPORTANT: keeps ?t=<EA_TOKEN> and ?k=<WEBHOOK_SECRET> out of the logs
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+persist = true
+

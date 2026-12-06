@@ -1,0 +1,7 @@
+# copy to .dev.vars for local `wrangler dev` — NEVER commit real values
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+WEBHOOK_SECRET=
+TWELVEDATA_KEY=
+EA_TOKEN=
+MASSIVE_KEY=
